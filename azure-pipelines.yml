@@ -15,7 +15,11 @@ pool:
   vmImage: 'windows-latest'
 
 variables:
+<<<<<<< HEAD
   solution: '*.sln'
+=======
+  solution: '**/*.sln'
+>>>>>>> 42bd5a8de0efa730b5422ee24f90a3bbaef40768
   buildPlatform: 'Any CPU'
   buildConfiguration: 'Release'
 
@@ -27,6 +31,7 @@ steps:
     script: |
       Write-Host "=== Current Directory ==="
       Get-Location
+<<<<<<< HEAD
       Write-Host "
 === All Files in Root ==="
       Get-ChildItem | Select-Object Name
@@ -36,6 +41,15 @@ steps:
       if (\) {
         Write-Host "Found .sln files:"
         \ | Select-Object FullName
+=======
+      Write-Host "`n=== All Files in Root ==="
+      Get-ChildItem | Select-Object Name
+      Write-Host "`n=== Searching for .sln Files ==="
+      $slnFiles = Get-ChildItem -Recurse -Filter *.sln
+      if ($slnFiles) {
+        Write-Host "Found .sln files:"
+        $slnFiles | Select-Object FullName
+>>>>>>> 42bd5a8de0efa730b5422ee24f90a3bbaef40768
       } else {
         Write-Error "No .sln files found!"
         exit 1
@@ -77,4 +91,9 @@ steps:
       !**\obj\**
     searchFolder: '\'
     codeCoverageEnabled: true
+<<<<<<< HEAD
     platform: '\'
+=======
+    platform: '$(buildPlatform)'
+    
+>>>>>>> 42bd5a8de0efa730b5422ee24f90a3bbaef40768
