@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("DotnetMigrationDemo.Services")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Release")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+118611529e6aec0ba31ee51a74d0b65a4ca31695")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+9516a815001697da25c17daa3fc737e096b544ad")]
 [assembly: System.Reflection.AssemblyProductAttribute("DotnetMigrationDemo.Services")]
 [assembly: System.Reflection.AssemblyTitleAttribute("DotnetMigrationDemo.Services")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
