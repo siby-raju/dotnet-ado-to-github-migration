@@ -1,99 +1,56 @@
-trigger:
-  batch: true
-  branches:
-    include:
-    - main
-    - develop
+name: Dotnet CI
 
-pr:
-  branches:
-    include:
-    - main
-  drafts: false
+on:
+  push:
+    branches:
+      - main
+      - develop
 
-pool:
-  vmImage: 'windows-latest'
+  pull_request:
+    branches:
+      - main
 
-variables:
-<<<<<<< HEAD
-  solution: '*.sln'
-=======
-  solution: '**/*.sln'
->>>>>>> 42bd5a8de0efa730b5422ee24f90a3bbaef40768
-  buildPlatform: 'Any CPU'
-  buildConfiguration: 'Release'
+jobs:
+  build-test-publish:
+    runs-on: ubuntu-latest
 
-steps:
-- task: PowerShell@2
-  displayName: 'Find Solution File'
-  inputs:
-    targetType: 'inline'
-    script: |
-      Write-Host "=== Current Directory ==="
-      Get-Location
-<<<<<<< HEAD
-      Write-Host "
-=== All Files in Root ==="
-      Get-ChildItem | Select-Object Name
-      Write-Host "
-=== Looking for .sln Files ==="
-      \ = Get-ChildItem -Filter *.sln
-      if (\) {
-        Write-Host "Found .sln files:"
-        \ | Select-Object FullName
-=======
-      Write-Host "`n=== All Files in Root ==="
-      Get-ChildItem | Select-Object Name
-      Write-Host "`n=== Searching for .sln Files ==="
-      $slnFiles = Get-ChildItem -Recurse -Filter *.sln
-      if ($slnFiles) {
-        Write-Host "Found .sln files:"
-        $slnFiles | Select-Object FullName
->>>>>>> 42bd5a8de0efa730b5422ee24f90a3bbaef40768
-      } else {
-        Write-Error "No .sln files found!"
-        exit 1
-      }
+    env:
+      BUILD_CONFIGURATION: Release
 
-- task: PowerShell@2
-  displayName: 'Install .NET 8.0 SDK'
-  inputs:
-    targetType: 'inline'
-    script: |
-      [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-      Invoke-WebRequest -Uri "https://dot.net/v1/dotnet-install.ps1" -OutFile "\C:\Users\joyan\AppData\Local\Temp\dotnet-install.ps1"
-      Write-Host "Installing .NET 8.0 SDK..."
-      & "\C:\Users\joyan\AppData\Local\Temp\dotnet-install.ps1" -Channel 8.0 -Architecture x64 -InstallDir "\C:\Program Files\dotnet" -Runtime dotnet
-      Write-Host ".NET 8.0 SDK installed successfully"
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
 
-- task: NuGetToolInstaller@1
+      - name: Setup .NET 8 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
 
-- task: NuGetCommand@2
-  displayName: 'Nuget restore'
-  inputs:
-    command: restore
-    restoreSolution: '\'
+      - name: Find Solution File
+        run: |
+          echo "=== Current Directory ==="
+          pwd
 
-- task: VSBuild@1
-  displayName: 'Build solution'
-  inputs:
-    solution: '\'
-    platform: '\'
-    configuration: '\'
+          echo "=== Files ==="
+          ls -la
 
-- task: VSTest@3
-  displayName: 'Run unit tests'
-  inputs:
-    testSelector: 'testAssemblies'
-    testAssemblyVer2: |
-      **\*Tests.dll
-      !**\*TestAdapter.dll
-      !**\obj\**
-    searchFolder: '\'
-    codeCoverageEnabled: true
-<<<<<<< HEAD
-    platform: '\'
-=======
-    platform: '$(buildPlatform)'
-    
->>>>>>> 42bd5a8de0efa730b5422ee24f90a3bbaef40768
+          echo "=== Looking for .sln files ==="
+          find . -name "*.sln"
+
+      - name: Restore Dependencies
+        run: dotnet restore DotnetMigrationDemo.sln
+
+      - name: Build Solution
+        run: dotnet build DotnetMigrationDemo.sln --configuration $BUILD_CONFIGURATION --no-restore
+
+      - name: Run Tests
+        run: dotnet test tests/DotnetMigrationDemo.Tests/DotnetMigrationDemo.Tests.csproj --configuration $BUILD_CONFIGURATION --no-build --verbosity normal
+
+      - name: Publish Application
+        run: dotnet publish src/DotnetMigrationDemo/DotnetMigrationDemo.csproj --configuration $BUILD_CONFIGURATION --output ./publish
+
+      - name: Upload Build Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: dotnet-app
+          path: ./publish
