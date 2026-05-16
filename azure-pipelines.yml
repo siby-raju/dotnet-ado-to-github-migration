@@ -1,5 +1,9 @@
 trigger:
-- none
+  batch: true
+  branches:
+    include:
+    - main
+    - develop
 
 pr:
   branches:
@@ -11,20 +15,41 @@ pool:
   vmImage: 'windows-latest'
 
 variables:
-  solution: '*/*.sln'
+  solution: '*.sln'
   buildPlatform: 'Any CPU'
   buildConfiguration: 'Release'
 
 steps:
+- task: PowerShell@2
+  displayName: 'Find Solution File'
+  inputs:
+    targetType: 'inline'
+    script: |
+      Write-Host "=== Current Directory ==="
+      Get-Location
+      Write-Host "
+=== All Files in Root ==="
+      Get-ChildItem | Select-Object Name
+      Write-Host "
+=== Looking for .sln Files ==="
+      \ = Get-ChildItem -Filter *.sln
+      if (\) {
+        Write-Host "Found .sln files:"
+        \ | Select-Object FullName
+      } else {
+        Write-Error "No .sln files found!"
+        exit 1
+      }
+
 - task: PowerShell@2
   displayName: 'Install .NET 8.0 SDK'
   inputs:
     targetType: 'inline'
     script: |
       [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-      Invoke-WebRequest -Uri "https://dot.net/v1/dotnet-install.ps1" -OutFile "$env:TEMP\dotnet-install.ps1"
+      Invoke-WebRequest -Uri "https://dot.net/v1/dotnet-install.ps1" -OutFile "\C:\Users\joyan\AppData\Local\Temp\dotnet-install.ps1"
       Write-Host "Installing .NET 8.0 SDK..."
-      & "$env:TEMP\dotnet-install.ps1" -Channel 8.0 -Architecture x64 -InstallDir "$env:ProgramFiles\dotnet" -Runtime dotnet
+      & "\C:\Users\joyan\AppData\Local\Temp\dotnet-install.ps1" -Channel 8.0 -Architecture x64 -InstallDir "\C:\Program Files\dotnet" -Runtime dotnet
       Write-Host ".NET 8.0 SDK installed successfully"
 
 - task: NuGetToolInstaller@1
@@ -33,14 +58,14 @@ steps:
   displayName: 'Nuget restore'
   inputs:
     command: restore
-    restoreSolution: '$(solution)'
+    restoreSolution: '\'
 
 - task: VSBuild@1
   displayName: 'Build solution'
   inputs:
-    solution: '$(solution)'
-    platform: '$(buildPlatform)'
-    configuration: '$(buildConfiguration)'
+    solution: '\'
+    platform: '\'
+    configuration: '\'
 
 - task: VSTest@3
   displayName: 'Run unit tests'
@@ -50,6 +75,6 @@ steps:
       **\*Tests.dll
       !**\*TestAdapter.dll
       !**\obj\**
-    searchFolder: '$(Build.ArtifactStagingDirectory)'
+    searchFolder: '\'
     codeCoverageEnabled: true
-    platform: '$(buildPlatform)'
+    platform: '\'
